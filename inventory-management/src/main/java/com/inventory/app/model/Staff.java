@@ -1,19 +1,66 @@
 package com.inventory.app.model;
 
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "staff")
 public class Staff {
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "name", nullable = false)
     private String name;
+
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "designation")
     private String designation;
+
+    @Column(name = "department")
     private String department;
+
+    @Column(name = "rights_privileges")
+    private String rights;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
+
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
+    @Column(name = "status")
+    private String status;
+
+    @PrePersist
+    public void onCreate() {
+        createdDate = LocalDateTime.now();
+        updatedDate = LocalDateTime.now();
+        if (status == null || status.trim().isEmpty()) {
+            status = "Active";
+        }
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        updatedDate = LocalDateTime.now();
+    }
+
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -93,23 +140,4 @@ public class Staff {
     public void setStatus(String status) {
         this.status = status;
     }
-
-    private String rights;
-    private LocalDateTime createdDate;
-    private LocalDateTime updatedDate;
-    private String phoneNumber;
-    private String status;
-
-    @PrePersist
-    public void onCreate() {
-        createdDate = LocalDateTime.now();
-        updatedDate = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void onUpdate() {
-        updatedDate = LocalDateTime.now();
-    }
-
-    // Getters and Setters
 }
