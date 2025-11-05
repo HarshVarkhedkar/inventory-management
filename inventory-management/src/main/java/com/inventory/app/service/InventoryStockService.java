@@ -34,9 +34,13 @@ public class InventoryStockService {
         if (stock.getProductName() == null || stock.getProductName().trim().isEmpty()) {
             throw new RuntimeException("Product name is required");
         }
+            if (stock.getModelname() == null || stock.getModelname().trim().isEmpty()) {
+            throw new RuntimeException("Model name is required");
+        }
         if (stock.getPricePerQuantity() == null || stock.getPricePerQuantity() <= 0) {
             throw new RuntimeException("Price per quantity must be greater than 0");
         }
+        
         if (stock.getUnit() == null || stock.getUnit() <= 0) {
             throw new RuntimeException("Unit must be greater than 0");
         }
