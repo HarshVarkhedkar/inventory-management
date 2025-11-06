@@ -30,19 +30,22 @@ public class InventoryStockService {
 
     @Transactional
     public InventoryStock addItem(InventoryStock stock) {
-        // Validate input
+        // Validate input - Check required fields first, then optional fields
         if (stock.getProductName() == null || stock.getProductName().trim().isEmpty()) {
             throw new RuntimeException("Product name is required");
         }
-            if (stock.getModelname() == null || stock.getModelname().trim().isEmpty()) {
-            throw new RuntimeException("Model name is required");
-        }
+        
         if (stock.getPricePerQuantity() == null || stock.getPricePerQuantity() <= 0) {
             throw new RuntimeException("Price per quantity must be greater than 0");
         }
         
         if (stock.getUnit() == null || stock.getUnit() <= 0) {
             throw new RuntimeException("Unit must be greater than 0");
+        }
+        
+        // Model name is optional - only validate if provided
+        if (stock.getModelname() != null && stock.getModelname().trim().isEmpty()) {
+            throw new RuntimeException("Model name cannot be empty if provided");
         }
         
         return repo.save(stock);
@@ -61,6 +64,9 @@ public class InventoryStockService {
         // Update only non-null fields
         if (newItem.getProductName() != null && !newItem.getProductName().trim().isEmpty()) {
             existing.setProductName(newItem.getProductName());
+        }
+        if (newItem.getModelname() != null && !newItem.getModelname().trim().isEmpty()) {
+            existing.setModelname(newItem.getModelname());
         }
         if (newItem.getPricePerQuantity() != null && newItem.getPricePerQuantity() > 0) {
             existing.setPricePerQuantity(newItem.getPricePerQuantity());

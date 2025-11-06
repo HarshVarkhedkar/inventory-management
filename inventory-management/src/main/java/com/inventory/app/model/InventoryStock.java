@@ -21,10 +21,9 @@ public class InventoryStock {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
-     @Column(name = "model_name", nullable = false)
+    @Column(name = "model_name")
     private String modelname;
     
-
     @Column(name = "price_per_quantity", nullable = false)
     private Double pricePerQuantity;
     
@@ -77,14 +76,13 @@ public class InventoryStock {
         this.productName = productName;
     }
 
-        public String getModelname() {
+    public String getModelname() {
         return modelname;
     }
 
-     public void setModelname(String modelname) {
-         this.modelname = modelname;
-     }
-
+    public void setModelname(String modelname) {
+        this.modelname = modelname;
+    }
 
     public Double getPricePerQuantity() {
         return pricePerQuantity;
