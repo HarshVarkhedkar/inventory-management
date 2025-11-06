@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,12 @@ public class InventoryStockService {
 
     @Autowired
     private InventoryStockRepository repo;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${inventory.low.stock.threshold:2}")
+    private int lowStockThreshold;
 
     public List<InventoryStock> getAllItems() {
         return repo.findAll();
@@ -48,7 +55,12 @@ public class InventoryStockService {
             throw new RuntimeException("Model name cannot be empty if provided");
         }
         
-        return repo.save(stock);
+        InventoryStock savedStock = repo.save(stock);
+        
+        // Check if stock is low after adding
+        checkAndSendLowStockAlert(savedStock);
+        
+        return savedStock;
     }
 
     @Transactional
@@ -60,6 +72,9 @@ public class InventoryStockService {
         }
         
         InventoryStock existing = optionalStock.get();
+        
+        // Store old unit for comparison
+        Integer oldUnit = existing.getUnit();
         
         // Update only non-null fields
         if (newItem.getProductName() != null && !newItem.getProductName().trim().isEmpty()) {
@@ -79,7 +94,14 @@ public class InventoryStockService {
         }
         
         // Save and return updated entity
-        return repo.save(existing);
+        InventoryStock updatedStock = repo.save(existing);
+        
+        // Check if stock became low after update (send alert only if unit changed)
+        if (newItem.getUnit() != null && !newItem.getUnit().equals(oldUnit)) {
+            checkAndSendLowStockAlert(updatedStock);
+        }
+        
+        return updatedStock;
     }
 
     @Transactional
@@ -88,5 +110,39 @@ public class InventoryStockService {
             throw new RuntimeException("Item not found with id: " + id);
         }
         repo.deleteById(id);
+    }
+
+    /**
+     * Check if stock is low and send email alert
+     */
+    private void checkAndSendLowStockAlert(InventoryStock stock) {
+        if (stock.getUnit() != null && stock.getUnit() <= lowStockThreshold) {
+            System.out.println("Low stock detected for: " + stock.getProductName() + 
+                             " (Quantity: " + stock.getUnit() + ")");
+            
+            // Send HTML email (you can change to sendLowStockAlert for simple text email)
+            emailService.sendLowStockAlertHtml(stock);
+        }
+    }
+
+    /**
+     * Get all items with low stock
+     */
+    public List<InventoryStock> getLowStockItems() {
+        return repo.findAll().stream()
+                .filter(item -> item.getUnit() != null && item.getUnit() <= lowStockThreshold)
+                .toList();
+    }
+
+    /**
+     * Manually trigger low stock check for all items
+     */
+    public void checkAllLowStockItems() {
+        List<InventoryStock> lowStockItems = getLowStockItems();
+        System.out.println("Found " + lowStockItems.size() + " items with low stock");
+        
+        for (InventoryStock item : lowStockItems) {
+            emailService.sendLowStockAlertHtml(item);
+        }
     }
 }
