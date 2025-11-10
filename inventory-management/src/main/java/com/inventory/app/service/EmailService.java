@@ -1,5 +1,8 @@
 package com.inventory.app.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -8,12 +11,10 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import com.inventory.app.model.InventoryStock;
+import com.inventory.app.model.Order;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 @Service
 public class EmailService {
@@ -234,5 +235,249 @@ public class EmailService {
             e.printStackTrace();
             return false;
         }
+    }
+
+    public void sendOrderConfirmationEmail(String customerEmail, String customerName, 
+                                          Order order, InventoryStock inventory) {
+        if (!emailEnabled) {
+            System.out.println("Email notifications are disabled");
+            return;
+        }
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            
+            helper.setFrom(fromEmail);
+            helper.setTo(customerEmail);
+            helper.setSubject("✅ Order Confirmation - Order #" + order.getOrderId());
+            helper.setText(createOrderConfirmationHtml(customerName, order, inventory), true);
+            
+            mailSender.send(mimeMessage);
+            System.out.println("Order confirmation email sent to: " + customerEmail);
+        } catch (MessagingException e) {
+            System.err.println("Failed to send order confirmation email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Send insufficient stock email to customer
+     */
+    public void sendInsufficientStockEmail(String customerEmail, String customerName,
+                                          InventoryStock inventory, Integer requested, 
+                                          Integer available) {
+        if (!emailEnabled) {
+            System.out.println("Email notifications are disabled");
+            return;
+        }
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            
+            helper.setFrom(fromEmail);
+            helper.setTo(customerEmail);
+            helper.setSubject("⚠️ Insufficient Stock - " + inventory.getProductName());
+            helper.setText(createInsufficientStockHtml(customerName, inventory, requested, available), true);
+            
+            mailSender.send(mimeMessage);
+            System.out.println("Insufficient stock email sent to: " + customerEmail);
+        } catch (MessagingException e) {
+            System.err.println("Failed to send insufficient stock email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Create order confirmation HTML email
+     */
+    private String createOrderConfirmationHtml(String customerName, Order order, InventoryStock inventory) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        
+        return String.format("""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <style>
+                    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                    .header { background-color: #28a745; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+                    .content { background-color: #f8f9fa; padding: 20px; border: 1px solid #dee2e6; }
+                    .success-box { background-color: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin: 20px 0; }
+                    .info-table { width: 100%%; border-collapse: collapse; margin: 20px 0; background-color: white; }
+                    .info-table td { padding: 12px; border-bottom: 1px solid #dee2e6; }
+                    .info-table td:first-child { font-weight: bold; width: 40%%; background-color: #f8f9fa; }
+                    .footer { background-color: #e9ecef; padding: 15px; text-align: center; font-size: 12px; color: #6c757d; border-radius: 0 0 5px 5px; }
+                    .highlight { color: #28a745; font-weight: bold; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h1>✅ Order Confirmation</h1>
+                    </div>
+                    <div class="content">
+                        <p>Dear <strong>%s</strong>,</p>
+                        
+                        <div class="success-box">
+                            <strong>🎉 Your order has been placed successfully!</strong>
+                        </div>
+                        
+                        <h2>Order Details</h2>
+                        <table class="info-table">
+                            <tr>
+                                <td>Order ID</td>
+                                <td><span class="highlight">#%s</span></td>
+                            </tr>
+                            <tr>
+                                <td>Product Name</td>
+                                <td><strong>%s</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Model</td>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <td>Quantity Ordered</td>
+                                <td><strong>%d units</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Price per Unit</td>
+                                <td>₹%.2f</td>
+                            </tr>
+                            <tr>
+                                <td>Total Amount</td>
+                                <td class="highlight">₹%.2f</td>
+                            </tr>
+                            <tr>
+                                <td>Order Status</td>
+                                <td><span style="color: #28a745; font-weight: bold;">%s</span></td>
+                            </tr>
+                            <tr>
+                                <td>Order Date</td>
+                                <td>%s</td>
+                            </tr>
+                        </table>
+                        
+                        <p>Thank you for your order! We will process it shortly.</p>
+                    </div>
+                    <div class="footer">
+                        <p>This is an automated email from Inventory Management System.</p>
+                        <p>Please do not reply to this email.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            """,
+            customerName,
+            order.getOrderId(),
+            order.getProductName(),
+            order.getModelName() != null ? order.getModelName() : "N/A",
+            order.getQuantityOrdered(),
+            order.getPricePerUnit(),
+            order.getTotalAmount(),
+            order.getOrderStatus(),
+            order.getOrderDate() != null ? order.getOrderDate().format(formatter) : "N/A"
+        );
+    }
+
+    /**
+     * Create insufficient stock HTML email
+     */
+    private String createInsufficientStockHtml(String customerName, InventoryStock inventory,
+                                               Integer requested, Integer available) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        String currentTime = LocalDateTime.now().format(formatter);
+        Integer shortage = requested - available;
+
+        return String.format("""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <style>
+                    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                    .header { background-color: #dc3545; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+                    .content { background-color: #f8f9fa; padding: 20px; border: 1px solid #dee2e6; }
+                    .warning-box { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; }
+                    .info-table { width: 100%%; border-collapse: collapse; margin: 20px 0; background-color: white; }
+                    .info-table td { padding: 12px; border-bottom: 1px solid #dee2e6; }
+                    .info-table td:first-child { font-weight: bold; width: 40%%; background-color: #f8f9fa; }
+                    .footer { background-color: #e9ecef; padding: 15px; text-align: center; font-size: 12px; color: #6c757d; border-radius: 0 0 5px 5px; }
+                    .critical { color: #dc3545; font-weight: bold; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h1>⚠️ Insufficient Stock</h1>
+                    </div>
+                    <div class="content">
+                        <p>Dear <strong>%s</strong>,</p>
+                        
+                        <div class="warning-box">
+                            <strong>⚠️ We're sorry!</strong> We don't have enough stock to fulfill your order.
+                        </div>
+                        
+                        <h2>Order Details</h2>
+                        <table class="info-table">
+                            <tr>
+                                <td>Product Name</td>
+                                <td><strong>%s</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Model</td>
+                                <td>%s</td>
+                            </tr>
+                            <tr>
+                                <td>Quantity Requested</td>
+                                <td class="critical">%d units</td>
+                            </tr>
+                            <tr>
+                                <td>Available Stock</td>
+                                <td><strong>%d units</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Shortage</td>
+                                <td class="critical">%d units</td>
+                            </tr>
+                            <tr>
+                                <td>Price per Unit</td>
+                                <td>₹%.2f</td>
+                            </tr>
+                            <tr>
+                                <td>Request Time</td>
+                                <td>%s</td>
+                            </tr>
+                        </table>
+                        
+                        <h3>What can you do?</h3>
+                        <ul>
+                            <li>Place an order for the available <strong>%d units</strong></li>
+                            <li>Wait for restocking (we'll notify you)</li>
+                            <li>Contact our support team for more information</li>
+                        </ul>
+                        
+                        <p>We apologize for the inconvenience and appreciate your understanding.</p>
+                    </div>
+                    <div class="footer">
+                        <p>This is an automated email from Inventory Management System.</p>
+                        <p>For assistance, please contact our support team.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            """,
+            customerName,
+            inventory.getProductName(),
+            inventory.getModelname() != null ? inventory.getModelname() : "N/A",
+            requested,
+            available,
+            shortage,
+            inventory.getPricePerQuantity(),
+            currentTime,
+            available
+        );
     }
 }
