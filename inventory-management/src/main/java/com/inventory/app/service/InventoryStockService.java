@@ -37,7 +37,6 @@ public class InventoryStockService {
 
     @Transactional
     public InventoryStock addItem(InventoryStock stock) {
-        // Validate input - Check required fields first, then optional fields
         if (stock.getProductName() == null || stock.getProductName().trim().isEmpty()) {
             throw new RuntimeException("Product name is required");
         }
@@ -50,14 +49,12 @@ public class InventoryStockService {
             throw new RuntimeException("Unit must be greater than 0");
         }
         
-        // Model name is optional - only validate if provided
         if (stock.getModelname() != null && stock.getModelname().trim().isEmpty()) {
             throw new RuntimeException("Model name cannot be empty if provided");
         }
         
         InventoryStock savedStock = repo.save(stock);
         
-        // Check if stock is low after adding
         checkAndSendLowStockAlert(savedStock);
         
         return savedStock;
@@ -73,10 +70,8 @@ public class InventoryStockService {
         
         InventoryStock existing = optionalStock.get();
         
-        // Store old unit for comparison
         Integer oldUnit = existing.getUnit();
         
-        // Update only non-null fields
         if (newItem.getProductName() != null && !newItem.getProductName().trim().isEmpty()) {
             existing.setProductName(newItem.getProductName());
         }
@@ -93,10 +88,8 @@ public class InventoryStockService {
             existing.setStatus(newItem.getStatus());
         }
         
-        // Save and return updated entity
         InventoryStock updatedStock = repo.save(existing);
         
-        // Check if stock became low after update (send alert only if unit changed)
         if (newItem.getUnit() != null && !newItem.getUnit().equals(oldUnit)) {
             checkAndSendLowStockAlert(updatedStock);
         }
@@ -112,31 +105,23 @@ public class InventoryStockService {
         repo.deleteById(id);
     }
 
-    /**
-     * Check if stock is low and send email alert
-     */
+
     private void checkAndSendLowStockAlert(InventoryStock stock) {
         if (stock.getUnit() != null && stock.getUnit() <= lowStockThreshold) {
             System.out.println("Low stock detected for: " + stock.getProductName() + 
                              " (Quantity: " + stock.getUnit() + ")");
             
-            // Send HTML email (you can change to sendLowStockAlert for simple text email)
             emailService.sendLowStockAlertHtml(stock);
         }
     }
 
-    /**
-     * Get all items with low stock
-     */
+ 
     public List<InventoryStock> getLowStockItems() {
         return repo.findAll().stream()
                 .filter(item -> item.getUnit() != null && item.getUnit() <= lowStockThreshold)
                 .toList();
     }
 
-    /**
-     * Manually trigger low stock check for all items
-     */
     public void checkAllLowStockItems() {
         List<InventoryStock> lowStockItems = getLowStockItems();
         System.out.println("Found " + lowStockItems.size() + " items with low stock");
