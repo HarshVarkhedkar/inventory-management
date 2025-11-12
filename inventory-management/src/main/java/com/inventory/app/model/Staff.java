@@ -1,3 +1,5 @@
+// File: src/main/java/com/inventory/app/model/Staff.java
+
 package com.inventory.app.model;
 
 import java.time.LocalDateTime;
@@ -25,6 +27,9 @@ public class Staff {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
+    @Column(name = "password", nullable = false)
+    private String password;
+
     @Column(name = "designation")
     private String designation;
 
@@ -51,7 +56,7 @@ public class Staff {
         createdDate = LocalDateTime.now();
         updatedDate = LocalDateTime.now();
         if (status == null || status.trim().isEmpty()) {
-            status = "Active";
+            status = "ACTIVE";
         }
     }
 
@@ -83,6 +88,14 @@ public class Staff {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getDesignation() {

@@ -1,8 +1,9 @@
-// File path: src/main/java/com/inventory/app/service/OrderService.java
+// File: src/main/java/com/inventory/app/service/OrderService.java
 
 package com.inventory.app.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,53 +38,65 @@ public class OrderService {
         validateOrderRequest(orderRequest);
 
         InventoryStock inventoryItem = null;
+        String productName = orderRequest.getProductName().trim();
+        String modelName = orderRequest.getModelName() != null ? orderRequest.getModelName().trim() : null;
 
-        // Find inventory item by product name AND model name (if provided)
-        if (orderRequest.getModelName() != null && !orderRequest.getModelName().trim().isEmpty()) {
-            // Search by both product name and model name
-            List<InventoryStock> items = inventoryRepository.findAll().stream()
-                .filter(item -> {
-                    boolean nameMatches = item.getProductName() != null && 
-                                        item.getProductName().equalsIgnoreCase(orderRequest.getProductName());
-                    boolean modelMatches = item.getModelname() != null && 
-                                         item.getModelname().equalsIgnoreCase(orderRequest.getModelName().trim());
-                    return nameMatches && modelMatches;
-                })
-                .collect(java.util.stream.Collectors.toList());
-            
-            if (items.isEmpty()) {
+        // Get all items with matching product name (case-insensitive)
+        List<InventoryStock> matchingItems = inventoryRepository.findAll().stream()
+            .filter(item -> item.getProductName() != null && 
+                          item.getProductName().trim().equalsIgnoreCase(productName))
+            .collect(Collectors.toList());
+
+        if (matchingItems.isEmpty()) {
+            return createErrorResponse("Product not found: " + productName, orderRequest);
+        }
+
+        // If model name is provided, filter by model name
+        if (modelName != null && !modelName.isEmpty()) {
+            List<InventoryStock> matchingItemsWithModel = matchingItems.stream()
+                .filter(item -> item.getModelname() != null && 
+                              item.getModelname().trim().equalsIgnoreCase(modelName))
+                .collect(Collectors.toList());
+
+            if (matchingItemsWithModel.isEmpty()) {
+                // Model not found, show available models
+                String availableModels = matchingItems.stream()
+                    .map(item -> item.getModelname() != null ? item.getModelname() : "N/A")
+                    .distinct()
+                    .collect(Collectors.joining(", "));
+                
                 return createErrorResponse(
-                    "Product not found: " + orderRequest.getProductName() + " - " + orderRequest.getModelName(), 
+                    "Model '" + modelName + "' not found for product '" + productName + 
+                    "'. Available models: " + availableModels,
                     orderRequest
                 );
-            } else if (items.size() > 1) {
+            }
+
+            if (matchingItemsWithModel.size() > 1) {
                 return createErrorResponse(
                     "Multiple products found with same name and model. Please contact support.", 
                     orderRequest
                 );
             }
-            inventoryItem = items.get(0);
+
+            inventoryItem = matchingItemsWithModel.get(0);
         } else {
-            // Search by product name only - get all matching items
-            List<InventoryStock> items = inventoryRepository.findAll().stream()
-                .filter(item -> item.getProductName() != null && 
-                              item.getProductName().equalsIgnoreCase(orderRequest.getProductName()))
-                .collect(java.util.stream.Collectors.toList());
-            
-            if (items.isEmpty()) {
-                return createErrorResponse("Product not found: " + orderRequest.getProductName(), orderRequest);
-            } else if (items.size() > 1) {
-                String availableModels = items.stream()
+            // No model name provided
+            if (matchingItems.size() > 1) {
+                // Multiple products with same name but different models
+                String availableModels = matchingItems.stream()
                     .map(item -> item.getModelname() != null ? item.getModelname() : "N/A")
                     .distinct()
-                    .collect(java.util.stream.Collectors.joining(", "));
+                    .collect(Collectors.joining(", "));
+                
                 return createErrorResponse(
-                    "Multiple products found with name '" + orderRequest.getProductName() + 
+                    "Multiple products found with name '" + productName + 
                     "'. Please specify model name. Available models: " + availableModels,
                     orderRequest
                 );
             }
-            inventoryItem = items.get(0);
+
+            inventoryItem = matchingItems.get(0);
         }
 
         Integer availableStock = inventoryItem.getUnit();
