@@ -36,22 +36,54 @@ public class OrderService {
         // Validate request
         validateOrderRequest(orderRequest);
 
-        // Find inventory item by product name
-        InventoryStock inventoryItem = inventoryRepository.findByProductName(orderRequest.getProductName());
-        
-        if (inventoryItem == null) {
-            return createErrorResponse("Product not found: " + orderRequest.getProductName(), orderRequest);
-        }
+        InventoryStock inventoryItem = null;
 
-        // Check if model name matches (if provided)
+        // Find inventory item by product name AND model name (if provided)
         if (orderRequest.getModelName() != null && !orderRequest.getModelName().trim().isEmpty()) {
-            if (inventoryItem.getModelname() == null || 
-                !inventoryItem.getModelname().equalsIgnoreCase(orderRequest.getModelName())) {
+            // Search by both product name and model name
+            List<InventoryStock> items = inventoryRepository.findAll().stream()
+                .filter(item -> {
+                    boolean nameMatches = item.getProductName() != null && 
+                                        item.getProductName().equalsIgnoreCase(orderRequest.getProductName());
+                    boolean modelMatches = item.getModelname() != null && 
+                                         item.getModelname().equalsIgnoreCase(orderRequest.getModelName().trim());
+                    return nameMatches && modelMatches;
+                })
+                .collect(java.util.stream.Collectors.toList());
+            
+            if (items.isEmpty()) {
                 return createErrorResponse(
-                    "Product model mismatch. Available model: " + inventoryItem.getModelname(), 
+                    "Product not found: " + orderRequest.getProductName() + " - " + orderRequest.getModelName(), 
+                    orderRequest
+                );
+            } else if (items.size() > 1) {
+                return createErrorResponse(
+                    "Multiple products found with same name and model. Please contact support.", 
                     orderRequest
                 );
             }
+            inventoryItem = items.get(0);
+        } else {
+            // Search by product name only - get all matching items
+            List<InventoryStock> items = inventoryRepository.findAll().stream()
+                .filter(item -> item.getProductName() != null && 
+                              item.getProductName().equalsIgnoreCase(orderRequest.getProductName()))
+                .collect(java.util.stream.Collectors.toList());
+            
+            if (items.isEmpty()) {
+                return createErrorResponse("Product not found: " + orderRequest.getProductName(), orderRequest);
+            } else if (items.size() > 1) {
+                String availableModels = items.stream()
+                    .map(item -> item.getModelname() != null ? item.getModelname() : "N/A")
+                    .distinct()
+                    .collect(java.util.stream.Collectors.joining(", "));
+                return createErrorResponse(
+                    "Multiple products found with name '" + orderRequest.getProductName() + 
+                    "'. Please specify model name. Available models: " + availableModels,
+                    orderRequest
+                );
+            }
+            inventoryItem = items.get(0);
         }
 
         Integer availableStock = inventoryItem.getUnit();
