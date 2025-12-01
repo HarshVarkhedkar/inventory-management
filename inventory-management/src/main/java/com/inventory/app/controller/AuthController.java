@@ -2,6 +2,8 @@
 
 package com.inventory.app.controller;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,16 +47,20 @@ public class AuthController {
     /**
      * Login endpoint - accepts email or phone number
      * POST: http://localhost:8080/api/auth/login
-     * 
-     * Request Body:
-     * {
-     *   "username": "admin@example.com",  // or phone number
-     *   "password": "password123"
-     * }
      */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         try {
+            // Validate input
+            if (loginRequest.getUsername() == null || loginRequest.getUsername().trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Username/Email is required");
+            }
+            if (loginRequest.getPassword() == null || loginRequest.getPassword().trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Password is required");
+            }
+
             // Authenticate user
             authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -72,6 +78,11 @@ public class AuthController {
                 staff = userDetailsService.getStaffByPhoneNumber(loginRequest.getUsername());
             }
 
+            if (staff == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Staff member not found");
+            }
+
             // Extract role
             String role = staff.getRights() != null ? staff.getRights() : "STAFF";
 
@@ -84,6 +95,7 @@ public class AuthController {
                 staff.getEmail(),
                 staff.getName(),
                 role,
+                staff.getId(),
                 "Login successful!"
             );
 
@@ -99,23 +111,28 @@ public class AuthController {
     }
 
     /**
-     * Register new staff member (only ADMIN can do this)
+     * Register new staff member
      * POST: http://localhost:8080/api/auth/register
-     * 
-     * Request Body:
-     * {
-     *   "name": "John Doe",
-     *   "email": "john@example.com",
-     *   "password": "password123",
-     *   "phoneNumber": "9876543210",
-     *   "designation": "Manager",
-     *   "department": "IT",
-     *   "rights": "ADMIN"
-     * }
      */
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
         try {
+            // Validate input
+            if (registerRequest.getName() == null || registerRequest.getName().trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Name is required");
+            }
+
+            if (registerRequest.getEmail() == null || registerRequest.getEmail().trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Email is required");
+            }
+
+            if (registerRequest.getPassword() == null || registerRequest.getPassword().trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Password is required");
+            }
+
             // Check if email already exists
             if (staffRepository.existsByEmail(registerRequest.getEmail())) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -130,9 +147,16 @@ public class AuthController {
 
             // Validate phone number if provided
             if (registerRequest.getPhoneNumber() != null && 
+                !registerRequest.getPhoneNumber().trim().isEmpty() &&
                 !registerRequest.getPhoneNumber().matches("^[0-9]{10}$")) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                         .body("Phone number must be 10 digits");
+            }
+
+            // Validate password length
+            if (registerRequest.getPassword().length() < 6) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Password must be at least 6 characters long");
             }
 
             // Create new staff
@@ -148,12 +172,21 @@ public class AuthController {
 
             Staff savedStaff = staffRepository.save(newStaff);
 
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body("User registered successfully! ID: " + savedStaff.getId());
+            // Create success response with user details
+            Map<String, Object> responseData = new java.util.HashMap<>();
+            responseData.put("success", true);
+            responseData.put("message", "User registered successfully!");
+            responseData.put("userId", savedStaff.getId());
+            responseData.put("email", savedStaff.getEmail());
+            responseData.put("name", savedStaff.getName());
+            responseData.put("role", savedStaff.getRights());
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(responseData);
 
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error: " + e.getMessage());
+                    .body("Registration failed: " + e.getMessage());
         }
     }
 }

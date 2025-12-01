@@ -1,3 +1,5 @@
+// File: src/main/java/com/inventory/app/dto/LoginResponse.java
+
 package com.inventory.app.dto;
 
 public class LoginResponse {
@@ -6,16 +8,18 @@ public class LoginResponse {
     private String email;
     private String name;
     private String role;
+    private Long userId;
     private String message;
 
     public LoginResponse() {
     }
 
-    public LoginResponse(String token, String email, String name, String role, String message) {
+    public LoginResponse(String token, String email, String name, String role, Long userId, String message) {
         this.token = token;
         this.email = email;
         this.name = name;
         this.role = role;
+        this.userId = userId;
         this.message = message;
     }
 
@@ -60,6 +64,14 @@ public class LoginResponse {
         this.role = role;
     }
 
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
     public String getMessage() {
         return message;
     }
@@ -68,4 +80,3 @@ public class LoginResponse {
         this.message = message;
     }
 }
-

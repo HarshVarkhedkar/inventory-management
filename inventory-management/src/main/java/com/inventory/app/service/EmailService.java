@@ -480,4 +480,62 @@ public class EmailService {
             available
         );
     }
+
+    public boolean sendCustomEmail(String to, String subject, String body) {
+        
+    try {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setFrom(fromEmail);
+
+        // HTML Email Template
+        String htmlContent = """
+            <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f6f8fa;">
+                <div style="max-width: 600px; margin: auto; background: white; padding: 25px; 
+                            border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+
+                    <h2 style="color: #0d6efd; text-align: center; margin-bottom: 20px;">
+                        📧 Inventory Management Notification
+                    </h2>
+
+                    <p style="font-size: 16px; color: #333; line-height: 1.6;">
+                        """ + body + """
+                    </p>
+
+                    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
+
+                    <p style="font-size: 14px; color: #666; text-align: center;">
+                        This is an automated email from the Inventory Management System.
+                        <br>Do not reply directly to this email.
+                    </p>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a href="https://your-website.com" 
+                           style="background: #0d6efd; color: white; padding: 10px 20px; 
+                                  text-decoration: none; border-radius: 5px; font-size: 14px;">
+                            Visit Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        """;
+System.out.println("📧 DEBUG EmailService: sendCustomEmail() called");
+System.out.println("➡ to: " + to);
+System.out.println("➡ subject: " + subject);
+System.out.println("➡ body: " + body);
+        helper.setText(htmlContent, true); // true = HTML enabled
+
+        mailSender.send(mimeMessage);
+        return true;
+        
+
+    } catch (Exception e) {
+        System.out.println("❌ Error sending custom HTML email: " + e.getMessage());
+        return false;
+    }
+}
+
 }

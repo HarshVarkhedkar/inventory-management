@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.inventory.app.model.InventoryStock;
 import com.inventory.app.model.Order;
 import com.inventory.app.model.Staff;
+import com.inventory.app.service.EmailService;
 import com.inventory.app.service.InventoryStockService;
 import com.inventory.app.service.OrderService;
 import com.inventory.app.service.StaffService;
@@ -28,6 +29,9 @@ public class AdminController {
 
     @Autowired
     private InventoryStockService inventoryService;
+
+    @Autowired
+private EmailService emailService;
 
     @Autowired
     private StaffService staffService;
@@ -46,6 +50,8 @@ public class AdminController {
     public ResponseEntity<InventoryStock> addInventoryItem(@RequestBody InventoryStock stock) {
         return ResponseEntity.ok(inventoryService.addItem(stock));
     }
+
+  
 
     @PutMapping("/inventory/update/{id}")
     public ResponseEntity<InventoryStock> updateInventoryItem(
