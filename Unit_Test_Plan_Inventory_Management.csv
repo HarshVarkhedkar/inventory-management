@@ -1,0 +1,39 @@
+UNIT TEST PLAN - INVENTORY MANAGEMENT SYSTEM
+""
+Test ID,Module,Test Case Name,Test Description,Test Type,Expected Result,Status,Priority,Assigned To
+UT-001,Inventory Service,Get All Items,Verify getAllItems returns complete list of inventory items,Unit,Returns list of all items successfully,Passed,High,QA Team
+UT-002,Inventory Service,Get Item By Name,Verify getItemByProductName returns correct item when name exists,Unit,Returns matching product successfully,Passed,High,QA Team
+UT-003,Inventory Service,Get Item By Name - Not Found,Verify exception thrown when product name does not exist,Unit,Throws RuntimeException with appropriate message,Passed,High,QA Team
+UT-004,Inventory Service,Add Item - Valid Data,Verify new item added successfully with valid data,Unit,Item created and saved successfully,Passed,Critical,QA Team
+UT-005,Inventory Service,Add Item - Empty Name,Verify exception when product name is empty,Unit,Throws exception: Product name is required,Passed,High,QA Team
+UT-006,Inventory Service,Add Item - Null Price,Verify exception when price is null,Unit,Throws exception: Price must be greater than 0,Passed,High,QA Team
+UT-007,Inventory Service,Add Item - Invalid Unit,Verify exception when unit is zero or negative,Unit,Throws exception: Unit must be greater than 0,Passed,High,QA Team
+UT-008,Inventory Service,Update Item - Success,Verify existing item updated successfully,Unit,Item fields updated correctly,Passed,Critical,QA Team
+UT-009,Inventory Service,Update Item - Not Found,Verify exception when updating non-existent item,Unit,Throws exception: Item not found,Passed,High,QA Team
+UT-010,Inventory Service,Delete Item - Success,Verify item deleted successfully when ID exists,Unit,Item removed from database,Passed,Critical,QA Team
+UT-011,Staff Service,Get All Staff,Verify getAllStaff returns complete staff list,Unit,Returns all staff members,Passed,High,QA Team
+UT-012,Staff Service,Get Staff By Email,Verify staff retrieved by email successfully,Unit,Returns correct staff member,Passed,High,QA Team
+UT-013,Staff Service,Add Staff - Valid Data,Verify new staff member added with valid data,Unit,Staff created successfully,Passed,Critical,QA Team
+UT-014,Staff Service,Add Staff - Duplicate Email,Verify exception when email already exists,Unit,Throws exception: Email already exists,Passed,High,QA Team
+UT-015,Staff Service,Add Staff - Invalid Email Format,Verify exception for invalid email format,Unit,Throws exception: Invalid email format,Passed,High,QA Team
+UT-016,Staff Service,Add Staff - Invalid Phone,Verify exception for invalid phone number,Unit,Throws exception: Phone must be 10 digits,Passed,Medium,QA Team
+UT-017,Staff Service,Update Staff - Success,Verify staff details updated successfully,Unit,Staff information updated,Passed,Critical,QA Team
+UT-018,Staff Service,Delete Staff - Success,Verify staff member deleted successfully,Unit,Staff removed from database,Passed,Critical,QA Team
+UT-019,CSV Export Service,Export To CSV - Valid Data,Verify CSV export generates valid data,Unit,CSV file created with correct format,Passed,High,QA Team
+UT-020,CSV Export Service,Export To CSV - Empty List,Verify CSV export handles empty inventory list,Unit,CSV contains only headers,Passed,Medium,QA Team
+UT-021,Order Service,Place Order - Success,Verify order placed when sufficient stock available,Unit,Order created and inventory updated,Passed,Critical,QA Team
+UT-022,Order Service,Place Order - Insufficient Stock,Verify handling when stock is insufficient,Unit,Order marked as INSUFFICIENT_STOCK,Passed,Critical,QA Team
+UT-023,Email Service,Send Low Stock Alert,Verify low stock alert email sent correctly,Unit,Email sent with correct content,Passed,High,QA Team
+UT-024,Email Service,Send Order Confirmation,Verify order confirmation email sent to customer,Unit,Confirmation email delivered,Passed,High,QA Team
+UT-025,Auth Controller,Login - Valid Credentials,Verify login with valid username and password,Unit,JWT token generated successfully,Passed,Critical,QA Team
+UT-026,Auth Controller,Login - Invalid Credentials,Verify login fails with invalid credentials,Unit,Returns 401 Unauthorized,Passed,Critical,QA Team
+UT-027,Auth Controller,Register - Valid Data,Verify new user registration with valid data,Unit,User account created successfully,Passed,Critical,QA Team
+UT-028,Security,JWT Token Validation,Verify JWT token validation works correctly,Unit,"Valid tokens accepted, invalid rejected",Passed,Critical,QA Team
+UT-029,Security,Role-Based Access Control,Verify ADMIN and STAFF roles enforced correctly,Unit,Access granted/denied based on role,Passed,Critical,QA Team
+UT-030,Database,MySQL Connection,Verify database connectivity and operations,Integration,Database operations successful,Passed,Critical,QA Team
+""
+Test Summary
+Total Tests,30
+Passed,30
+Failed,0
+Pass Rate,100%
