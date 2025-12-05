@@ -1,0 +1,44 @@
+AGILE PROJECT PLAN - INVENTORY MANAGEMENT SYSTEM
+""
+Sprint,User Story ID,User Story,Story Points,Priority,Status,Assigned To,Start Date,End Date,Notes
+Sprint 1,US-001,"As an admin, I want to add inventory items so that I can manage stock",5,Critical,Completed,Dev Team,2024-01-01,2024-01-14,Implemented CRUD for InventoryStock
+Sprint 1,US-002,"As an admin, I want to update inventory items to keep stock information current",3,Critical,Completed,Dev Team,2024-01-01,2024-01-14,Update functionality working
+Sprint 1,US-003,"As an admin, I want to delete inventory items to remove discontinued products",3,High,Completed,Dev Team,2024-01-01,2024-01-14,Delete with validation completed
+Sprint 1,US-004,"As a user, I want to view all inventory items to check available stock",2,High,Completed,Dev Team,2024-01-01,2024-01-14,View all endpoint created
+Sprint 2,US-005,"As an admin, I want to manage staff members so that I can control system access",8,Critical,Completed,Dev Team,2024-01-15,2024-01-28,Staff management module complete
+Sprint 2,US-006,"As an admin, I want role-based access control to secure sensitive operations",8,Critical,Completed,Dev Team,2024-01-15,2024-01-28,Spring Security implemented
+Sprint 2,US-007,"As a user, I want to login with email/phone to access the system securely",5,Critical,Completed,Dev Team,2024-01-15,2024-01-28,JWT authentication working
+Sprint 2,US-008,"As an admin, I want to register new users with different roles",3,High,Completed,Dev Team,2024-01-15,2024-01-28,Registration endpoint created
+Sprint 3,US-009,"As a staff member, I want to place orders for customers",8,Critical,Completed,Dev Team,2024-01-29,2024-02-11,Order placement system complete
+Sprint 3,US-010,"As a system, I want to check stock availability before confirming orders",5,Critical,Completed,Dev Team,2024-01-29,2024-02-11,Stock validation implemented
+Sprint 3,US-011,"As a customer, I want to receive order confirmation emails",3,High,Completed,Dev Team,2024-01-29,2024-02-11,Email service integrated
+Sprint 3,US-012,"As a system, I want to update inventory automatically after order placement",5,Critical,Completed,Dev Team,2024-01-29,2024-02-11,Auto inventory update working
+Sprint 4,US-013,"As an admin, I want to receive low stock alerts to reorder products",5,High,Completed,Dev Team,2024-02-12,2024-02-25,Email alerts configured
+Sprint 4,US-014,"As an admin, I want to export inventory data to CSV for reporting",3,Medium,Completed,Dev Team,2024-02-12,2024-02-25,CSV export functionality added
+Sprint 4,US-015,"As a user, I want to search products by name and model",3,High,Completed,Dev Team,2024-02-12,2024-02-25,Search functionality implemented
+Sprint 4,US-016,"As a system, I want to handle insufficient stock scenarios gracefully",5,High,Completed,Dev Team,2024-02-12,2024-02-25,Error handling improved
+Sprint 5,US-017,"As a customer, I want to receive insufficient stock notifications",3,Medium,Completed,Dev Team,2024-02-26,2024-03-10,Email notifications sent
+Sprint 5,US-018,"As an admin, I want to view order history and status",3,High,Completed,Dev Team,2024-02-26,2024-03-10,Order history endpoints created
+Sprint 5,US-019,"As a staff member, I want to view orders by customer email",2,Medium,Completed,Dev Team,2024-02-26,2024-03-10,Filter by customer implemented
+Sprint 5,US-020,"As an admin, I want to configure low stock threshold settings",2,Low,Completed,Dev Team,2024-02-26,2024-03-10,Configurable via properties
+Sprint 6,US-021,"As a developer, I want comprehensive unit tests for all services",13,Critical,Completed,QA Team,2024-03-11,2024-03-24,30 unit tests written
+Sprint 6,US-022,"As a developer, I want integration tests for API endpoints",8,High,Completed,QA Team,2024-03-11,2024-03-24,API tests completed
+Sprint 6,US-023,"As a user, I want CORS enabled for frontend integration",2,High,Completed,Dev Team,2024-03-11,2024-03-24,CORS configuration added
+Sprint 6,US-024,"As a user, I want a responsive HTML interface to test features",5,Medium,Completed,Dev Team,2024-03-11,2024-03-24,app.html created
+""
+Sprint Summary
+Total Sprints,6
+Total Story Points,108
+Completed Story Points,108
+Velocity,18 points/sprint
+Project Duration,84 days
+""
+Key Milestones
+Milestone,Date,Status
+Project Kickoff,2024-01-01,Completed
+Core CRUD Operations Complete,2024-01-14,Completed
+Authentication & Authorization Complete,2024-01-28,Completed
+Order Management System Complete,2024-02-11,Completed
+Email & Alert System Complete,2024-02-25,Completed
+Testing & Documentation Complete,2024-03-24,Completed
+Production Deployment,2024-03-31,Planned
