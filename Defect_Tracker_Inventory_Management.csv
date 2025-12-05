@@ -1,0 +1,43 @@
+DEFECT TRACKER - INVENTORY MANAGEMENT SYSTEM
+""
+Defect ID,Module,Defect Description,Severity,Priority,Status,Reported By,Reported Date,Assigned To,Fixed Date,Resolution
+DEF-001,Inventory Service,Null pointer exception when model name is null,High,High,Closed,QA Team,2024-01-10,Dev Team,2024-01-11,Added null checks in getItemByProductName
+DEF-002,Staff Service,Email validation regex not working for some valid emails,Medium,Medium,Closed,QA Team,2024-01-20,Dev Team,2024-01-22,Updated regex pattern for email validation
+DEF-003,Order Service,Total amount calculation incorrect for decimal quantities,Critical,Critical,Closed,QA Team,2024-02-05,Dev Team,2024-02-06,Fixed calculation logic with proper rounding
+DEF-004,Email Service,Low stock emails not triggering below threshold,High,High,Closed,Admin,2024-02-15,Dev Team,2024-02-16,Corrected threshold comparison logic
+DEF-005,Auth Controller,JWT token expiration not validated correctly,Critical,Critical,Closed,Security Team,2024-01-25,Dev Team,2024-01-26,Fixed token validation in JwtUtil class
+DEF-006,Inventory Service,Update fails when only one field is provided,Medium,Medium,Closed,QA Team,2024-02-01,Dev Team,2024-02-02,Modified update method to handle partial updates
+DEF-007,Order Service,Orders placed without checking product existence,High,High,Closed,QA Team,2024-02-08,Dev Team,2024-02-09,Added product existence validation
+DEF-008,CSV Export,Special characters in product names breaking CSV format,Medium,Low,Closed,QA Team,2024-02-20,Dev Team,2024-02-21,Implemented proper CSV escaping
+DEF-009,Staff Service,Delete staff with active orders causing constraint violation,High,Medium,Closed,Admin,2024-02-18,Dev Team,2024-02-19,Added cascade delete or soft delete option
+DEF-010,Security,CORS configuration not allowing all required origins,Medium,High,Closed,Dev Team,2024-03-01,Dev Team,2024-03-02,Updated CORS configuration in SecurityConfig
+DEF-011,Email Service,HTML email formatting broken in some email clients,Low,Low,Closed,QA Team,2024-02-28,Dev Team,2024-03-01,Simplified HTML structure for better compatibility
+DEF-012,Order Service,Concurrent orders depleting stock below zero,Critical,Critical,Closed,QA Team,2024-03-05,Dev Team,2024-03-06,Added transaction isolation and optimistic locking
+DEF-013,Inventory Service,Total price not auto-calculated on add/update,Low,Low,Closed,QA Team,2024-01-15,Dev Team,2024-01-16,Added @PrePersist and @PreUpdate annotations
+DEF-014,Staff Service,Phone number validation allowing non-numeric characters,Medium,Medium,Closed,QA Team,2024-01-30,Dev Team,2024-01-31,Updated phone validation regex
+DEF-015,Auth Controller,Password not encrypted during registration,Critical,Critical,Closed,Security Team,2024-01-18,Dev Team,2024-01-18,Added BCrypt password encoding
+DEF-016,Order Service,Customer not notified when order status is insufficient stock,Medium,High,Closed,Product Owner,2024-02-10,Dev Team,2024-02-11,Added email notification for insufficient stock
+DEF-017,Inventory Service,Search by product name case-sensitive,Low,Medium,Closed,QA Team,2024-02-22,Dev Team,2024-02-23,Changed to case-insensitive search
+DEF-018,Database,Connection pool exhaustion during high load,High,High,Closed,Dev Team,2024-03-08,Dev Team,2024-03-09,Configured HikariCP connection pool settings
+DEF-019,Email Service,Email sending fails silently without logging,Medium,Medium,Closed,Admin,2024-02-26,Dev Team,2024-02-27,Added try-catch with proper logging
+DEF-020,Order Service,Order date showing server timezone instead of UTC,Low,Low,Closed,QA Team,2024-03-12,Dev Team,2024-03-13,Configured LocalDateTime to use UTC
+""
+Defect Summary
+Total Defects,20
+Critical,5
+High,7
+Medium,7
+Low,4
+Closed,20
+Open,0
+""
+Defects by Module
+Module,Count
+Inventory Service,6
+Order Service,5
+Staff Service,3
+Email Service,3
+Auth Controller,2
+Security,2
+CSV Export,1
+Database,1
